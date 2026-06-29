@@ -18,9 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const ago = Date.now() - timestamp;
     const minutes = Math.floor(ago / 60000);
     if (minutes < 1) return 'Just now';
-    if (minutes < 60) return \`${minutes} min ago\`;
+    if (minutes < 60) return minutes + ' min ago';
     const hours = Math.floor(minutes / 60);
-    return \`${hours} hour${hours > 1 ? 's' : ''} ago\`;
+    return hours + ' hour' + (hours > 1 ? 's' : '') + ' ago';
   }
 
   async function loadRates() {
@@ -36,8 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Source indicator
         const sourceMap = {
-          'myfin': 'myfin.by',
-          'google-finance': 'Google Finance',
+          'exchangerate-api': 'exchangerate-api',
           'fallback': 'Fallback'
         };
         sourceBadge.textContent = sourceMap[r.source] || r.source;
@@ -47,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
           statusEl.className = 'status warning';
           statusDot.className = 'dot warn';
           statusText.textContent = r.fetchError 
-            ? \`Warning: ${r.fetchError}\` 
+            ? 'Warning: ' + r.fetchError
             : 'Using fallback rates';
         } else {
           statusEl.className = 'status';

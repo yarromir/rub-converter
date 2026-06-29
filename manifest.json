@@ -1,25 +1,22 @@
 {
   "manifest_version": 3,
   "name": "RUB Price Converter",
-  "version": "2.0.0",
-  "description": "Автоматически конвертирует цены в рублях в USD и BYN на всех сайтах",
+  "version": "2.1.0",
+  "description": "Показывает конвертацию цен в рублях в USD и BYN при выделении текста",
   "permissions": [
     "storage",
     "alarms"
   ],
   "host_permissions": [
-    "https://myfin.by/*",
-    "https://www.google.com/*",
-    "<all_urls>"
+    "https://api.exchangerate-api.com/*"
   ],
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["shared/convert.js", "content.js", "selection-tooltip.js"],
+      "js": ["convert.js", "selection-tooltip.js"],
       "css": [],
       "run_at": "document_idle"
     }
