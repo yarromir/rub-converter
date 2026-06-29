@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RUB Price Converter",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Автоматически конвертирует цены в рублях в USD и BYN на всех сайтах",
   "permissions": [
     "storage",
@@ -9,15 +9,18 @@
   ],
   "host_permissions": [
     "https://myfin.by/*",
+    "https://www.google.com/*",
     "<all_urls>"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": ["shared/convert.js", "content.js", "selection-tooltip.js"],
+      "css": [],
       "run_at": "document_idle"
     }
   ],

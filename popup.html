@@ -1,149 +1,123 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RUB Converter</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 280px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 14px;
+      width: 320px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+    }
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
       color: #333;
-      background: #f8f9fa;
     }
-    .header {
-      background: linear-gradient(135deg, #1976d2, #42a5f5);
-      color: white;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .rate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .header .icon { font-size: 22px; }
-    .header h1 { font-size: 15px; font-weight: 600; }
-    .header p { font-size: 11px; opacity: 0.85; margin-top: 2px; }
-    .section {
-      background: white;
-      margin: 10px;
+    .rate-card {
+      background: #f5f5f5;
+      padding: 12px;
       border-radius: 8px;
-      padding: 12px 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
-    .section-title {
+    .rate-label {
       font-size: 11px;
-      font-weight: 600;
       color: #666;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
-    .rate-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 0;
-      border-bottom: 1px solid #f0f0f0;
+    .rate-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2a7a2a;
     }
-    .rate-row:last-child { border-bottom: none; }
-    .rate-label { color: #555; }
-    .rate-value { font-weight: 600; color: #1976d2; }
     .status {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 10px;
+      background: #e8f5e9;
+      border-radius: 6px;
       font-size: 12px;
-      color: #666;
+      margin-bottom: 12px;
+    }
+    .status.warning {
+      background: #fff3e0;
+      color: #e65100;
     }
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #ccc;
-      flex-shrink: 0;
+      background: #4CAF50;
     }
-    .dot.ok { background: #4caf50; }
-    .dot.warn { background: #ff9800; }
-    .dot.err { background: #f44336; }
-    .btn {
-      display: block;
+    .dot.err {
+      background: #f44336;
+    }
+    .dot.warn {
+      background: #ff9800;
+    }
+    button {
       width: 100%;
-      padding: 9px;
-      background: #1976d2;
+      padding: 10px;
+      background: #4CAF50;
       color: white;
       border: none;
       border-radius: 6px;
+      cursor: pointer;
       font-size: 13px;
       font-weight: 500;
-      cursor: pointer;
-      text-align: center;
-      transition: background 0.2s;
     }
-    .btn:hover { background: #1565c0; }
-    .btn:disabled { background: #90caf9; cursor: not-allowed; }
-    .timestamp {
-      font-size: 11px;
-      color: #999;
-      text-align: center;
-      padding: 6px;
+    button:hover {
+      background: #45a049;
     }
-    .example {
-      font-size: 12px;
-      color: #555;
-      background: #f0f7ff;
-      border-radius: 4px;
-      padding: 6px 8px;
-      margin-top: 4px;
+    .source-badge {
+      display: inline-block;
+      font-size: 10px;
+      background: #e3f2fd;
+      color: #1976d2;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-left: 4px;
     }
-    .loading { opacity: 0.5; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="icon">💱</div>
-    <div>
-      <h1>RUB Конвертер</h1>
-      <p>Конвертация цен в USD и BYN</p>
+  <h2>RUB Price Converter</h2>
+  
+  <div id="status" class="status">
+    <span class="dot"></span>
+    <span id="statusText">Checking rates...</span>
+  </div>
+  
+  <div class="rate-grid">
+    <div class="rate-card">
+      <div class="rate-label">1 RUB → USD</div>
+      <div class="rate-value" id="rubToUsd">...</div>
+    </div>
+    <div class="rate-card">
+      <div class="rate-label">1 RUB → BYN</div>
+      <div class="rate-value" id="rubToByn">...</div>
+    </div>
+    <div class="rate-card">
+      <div class="rate-label">1 USD → BYN</div>
+      <div class="rate-value" id="usdToByn">...</div>
+    </div>
+    <div class="rate-card">
+      <div class="rate-label">
+        Source
+        <span id="sourceBadge" class="source-badge">...</span>
+      </div>
+      <div id="timestamp" style="font-size: 11px; color: #666; margin-top: 4px;">...</div>
     </div>
   </div>
-
-  <div class="section">
-    <div class="section-title">Текущие курсы</div>
-    <div id="rates-container" class="loading">
-      <div class="rate-row">
-        <span class="rate-label">1 000 ₽ → USD</span>
-        <span class="rate-value" id="rate-usd">загрузка...</span>
-      </div>
-      <div class="rate-row">
-        <span class="rate-label">1 000 ₽ → BYN</span>
-        <span class="rate-value" id="rate-byn">загрузка...</span>
-      </div>
-      <div class="rate-row">
-        <span class="rate-label">1 USD → BYN</span>
-        <span class="rate-value" id="rate-usdbyn">загрузка...</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">Статус</div>
-    <div class="status">
-      <div class="dot" id="status-dot"></div>
-      <span id="status-text">Получение данных...</span>
-    </div>
-    <div class="timestamp" id="timestamp"></div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">Пример</div>
-    <div class="example">1 500 ₽ → <span style="color:#2a7a2a;font-weight:600" id="example-val">...</span></div>
-  </div>
-
-  <div style="margin: 0 10px 10px">
-    <button class="btn" id="refresh-btn">🔄 Обновить курс</button>
-  </div>
-
+  
+  <button id="refresh">Refresh Rates</button>
+  
   <script src="popup.js"></script>
 </body>
 </html>
